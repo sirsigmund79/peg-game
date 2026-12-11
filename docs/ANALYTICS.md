@@ -1,5 +1,13 @@
 # Analytics: dashboards, experiments, and how this is instrumented
 
+> **December 2026: analytics cut to the minimum to keep the PostHog bill near zero.**
+> Only `$pageview` (once per visit, for traffic sources), `puzzle_started` and
+> `puzzle_completed` are sent; `SENT_EVENTS` in `src/services/analytics.js`
+> drops every other `track()` call. Events are anonymous (`person_profiles: 'never'`,
+> no person properties). Autocapture, session replay and error tracking are off.
+> The other events, person properties and dashboards below no longer receive data.
+
+
 Dot Hopper had zero analytics before this. This doc covers what's now tracked,
 the dashboards worth building from it, and a slate of future experiments —
 sized for a solo indie dev running one PostHog project, not a studio

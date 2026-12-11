@@ -116,8 +116,7 @@ function getBaselineRecord() {
  * unlocked anyway on the player's very next finished round; the only thing
  * that changes is when it lands and how it's told.
  *
- * Guarded the same way analytics.js's captureGhostOutlineBaselineOnce() is,
- * so it's safe to call on every app boot but only ever acts once. The record
+ * Guarded by a one-way flag, so it's safe to call on every app boot but only ever acts once. The record
  * is written even when NOTHING was satisfied -- that empty write is what
  * makes this one-way for a brand new player, who would otherwise still be
  * "un-baselined" months later and collect a welcome card for badges they

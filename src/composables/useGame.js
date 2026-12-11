@@ -49,7 +49,7 @@ import { checkForNewlyUnlockedBadges } from '../logic/badgeUnlocks.js';
 import { encodeMasks, moveKey, getSeenMoveKeys, recordMoveSeen } from '../logic/ghostMoves.js';
 import { useGhostOutline } from './useGhostOutline.js';
 import { useProMode } from './useProMode.js';
-import { EVENTS, track, syncPlayerStatsToPostHog } from '../services/analytics.js';
+import { EVENTS, track } from '../services/analytics.js';
 
 function sum(numbers) {
   return numbers.reduce((total, value) => total + value, 0);
@@ -406,7 +406,6 @@ export function useGame(puzzle, options = {}) {
         recordResult(puzzle.puzzleNumber, { pegsRemaining: finalPegsRemaining, overPar: overParAtEnd, won });
         recordBestIfBetter(puzzle.puzzleNumber, { pegsRemaining: finalPegsRemaining, overPar: overParAtEnd, won, masks: state.masks });
         recordRoundFinished(puzzle.puzzleNumber, state.masks, state.proRound);
-        syncPlayerStatsToPostHog();
 
         // A "new best" means this attempt reached a strictly HIGHER RANK
         // than anything earned on this puzzle before it (this session or

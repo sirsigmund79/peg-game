@@ -74,16 +74,12 @@ const page = computed(() => {
   return 'play';
 });
 
-// A manual $pageview per navigation -- see services/analytics.js for why
-// PostHog's own pageview autocapture can't see this hash-based router.
-watch(
-  () => route.path,
-  () => {
-    const puzzleNumberSegment = page.value === 'play' ? route.segments[1] : undefined;
-    trackPageview(page.value, puzzleNumberSegment !== undefined ? { puzzle_number: puzzleNumberSegment } : undefined);
-  },
-  { immediate: true }
-);
+// One $pageview for the page the visitor landed on (it carries the referrer).
+// services/analytics.js sends only the first, not one per navigation.
+{
+  const puzzleNumberSegment = page.value === 'play' ? route.segments[1] : undefined;
+  trackPageview(page.value, puzzleNumberSegment !== undefined ? { puzzle_number: puzzleNumberSegment } : undefined);
+}
 
 // Clicking the nav icon for the page you're already on toggles back home,
 // rather than just re-navigating to the same page.

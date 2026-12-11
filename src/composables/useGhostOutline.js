@@ -34,7 +34,6 @@ import {
   markGhostEverReEnabled,
 } from '../logic/ghostSettings.js';
 import { GHOST_OUTLINE_ENABLED } from '../logic/featureFlags.js';
-import { trackGhostOutlineDisabled, trackGhostOutlineReEnabled } from '../services/analytics.js';
 
 const ghost = reactive({
   flagEnabled: GHOST_OUTLINE_ENABLED,
@@ -50,9 +49,7 @@ export function useGhostOutline() {
    * Flips the player's own on/off switch and persists it. Also records, at
    * most once each per browser lifetime, whether the player has EVER turned
    * it off and whether they've EVER turned it back on after that -- see
-   * logic/ghostSettings.js's `everDisabled`/`everReEnabled` and
-   * services/analytics.js's trackGhostOutlineDisabled()/
-   * trackGhostOutlineReEnabled(). Compares against the OLD value before
+   * logic/ghostSettings.js's `everDisabled`/`everReEnabled`. Compares against the OLD value before
    * assigning, since both of those only mean anything as a transition, not
    * a static value.
    */
@@ -60,11 +57,9 @@ export function useGhostOutline() {
     const nextValue = Boolean(value);
     if (ghost.enabled && !nextValue && !isGhostEverDisabled()) {
       markGhostEverDisabled();
-      trackGhostOutlineDisabled();
     }
     if (!ghost.enabled && nextValue && !isGhostEverReEnabled()) {
       markGhostEverReEnabled();
-      trackGhostOutlineReEnabled();
     }
     ghost.enabled = nextValue;
     setGhostEnabled(nextValue);
