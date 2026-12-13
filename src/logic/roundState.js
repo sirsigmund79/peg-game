@@ -16,16 +16,9 @@
 // Keyed by puzzle NUMBER, like the other two, and never recorded for custom
 // editor or story designs (those have puzzleNumber === null).
 //
-// Also carries whether that finished round was played in Pro mode (see
-// logic/proMode.js), because the share text names the mode and has to name
-// the one the board was actually PLAYED with -- a result screen resumed
-// after a reload must not start claiming Pro just because the toggle happens
-// to read Pro now. This store is the right home for it: it lives and dies
-// with exactly the round the result screen is showing.
-//
-// Entries written before Pro mode existed are a bare array of mask strings
-// rather than an object, so every read below accepts both shapes and treats
-// the old one as "not Pro" -- which it necessarily was.
+// Entries are stored as { masks: [...] }. Older builds wrote either a bare
+// array of mask strings or an object with an extra `pro` flag (from the old,
+// since-removed Pro mode toggle); every read below accepts all of these.
 // ============================================================================
 
 import { safeGet, safeSet } from './storage.js';
@@ -40,9 +33,9 @@ function getStore() {
 function readEntry(puzzleNumber) {
   const stored = getStore()[puzzleNumber];
   if (!stored) return undefined;
-  if (Array.isArray(stored)) return { masks: stored, pro: false };
+  if (Array.isArray(stored)) return { masks: stored };
   if (!Array.isArray(stored.masks)) return undefined;
-  return { masks: stored.masks, pro: Boolean(stored.pro) };
+  return { masks: stored.masks };
 }
 
 /**
@@ -56,29 +49,16 @@ export function getFinishedMasks(puzzleNumber) {
 }
 
 /**
- * @param {number} puzzleNumber
- * @returns {boolean} whether the finished round currently being resumed was
- *   played in Pro mode. False when there's nothing stored, and false for
- *   entries written before Pro mode existed.
- */
-export function getFinishedInProMode(puzzleNumber) {
-  const entry = readEntry(puzzleNumber);
-  return entry ? entry.pro : false;
-}
-
-/**
  * Records the board state a just-finished round ended on, overwriting
  * whatever was there for a previous finish of the same puzzle.
  *
  * @param {number} puzzleNumber
  * @param {bigint[]} masks
- * @param {boolean} [playedInProMode] - whether this round was played in Pro mode
  */
-export function recordRoundFinished(puzzleNumber, masks, playedInProMode = false) {
+export function recordRoundFinished(puzzleNumber, masks) {
   const store = getStore();
   store[puzzleNumber] = {
     masks: masks.map((mask) => mask.toString()),
-    pro: Boolean(playedInProMode),
   };
   safeSet(ROUND_STATE_KEY, store);
 }

@@ -31,7 +31,7 @@ const props = defineProps({
 });
 
 const samples = computed(() => {
-  const masksHistory = [...props.game.state.undoStack, props.game.state.masks];
+  const masksHistory = [...props.game.state.moveHistory, props.game.state.masks];
   return masksHistory.map((masks, moveIndex) => ({ moveIndex, ...sampleBreadthDepth(props.game.geometry, masks) }));
 });
 
